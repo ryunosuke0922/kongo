@@ -58,6 +58,7 @@ const en: LocaleMessages = {
   LANGUAGE_SWITCH_TO_ZH_TW: 'Switch language to Traditional Chinese',
   LANGUAGE_SWITCH_TO_ZH_CN: 'Switch language to Simplified Chinese',
   SEARCH_PLACEHOLDER: 'Search by name',
+  SEARCH_SHORTCUT: 'Find mountains by prefecture and elevation',
   GUIDE_TITLE: 'Find mountains in Japan',
   GUIDE_DESCRIPTION: 'Explore the 100 Famous Japanese Mountains by name, prefecture or elevation.',
   LIST_NAV_LABEL: 'Switch mountain list',

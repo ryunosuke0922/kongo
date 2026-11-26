@@ -54,6 +54,7 @@ const zhCN: LocaleMessages = {
   LANGUAGE_SWITCH_TO_ZH_TW: '切换到繁体中文',
   LANGUAGE_SWITCH_TO_ZH_CN: '切换到简体中文',
   SEARCH_PLACEHOLDER: '按山名搜索',
+  SEARCH_SHORTCUT: '按都道府县和海拔查找山峰',
   GUIDE_TITLE: '寻找日本名山',
   GUIDE_DESCRIPTION: '按山名、都道府县或海拔查找日本百名山中的100座山。',
   LIST_NAV_LABEL: '切换名山列表',

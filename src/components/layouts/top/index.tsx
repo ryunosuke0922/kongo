@@ -5,7 +5,6 @@ import {
   VerticalDescription,
   VerticalTitle,
 } from '@/components/atoms/text/style'
-import ParallaxItem from '@/components/molecules/parallax'
 import Seo from '@/components/molecules/seo'
 import type { UnifiedMountainData } from '@/types/mountains'
 import Slideshow from '@/components/molecules/slideshow'
@@ -13,7 +12,7 @@ import Footer from '@/components/features/footer/footer'
 import Header from '@/components/features/header/header'
 import Sidebar from '@/components/features/sidebar'
 import { MainContent, Wrapper, WrapperContent } from '@/components/layouts/top/style'
-import { motion } from 'framer-motion'
+import Link from 'next/link'
 import { type ReactNode, useEffect, useState } from 'react'
 import styled from 'styled-components'
 import { useLocale, type SupportedLocale } from '@/i18n/index'
@@ -56,6 +55,16 @@ const DescriptionText = ({ locale, descriptions }: DescriptionProps) => {
     </Description>
   )
 }
+
+const SearchShortcut = styled(Link)`
+  display: block;
+  width: fit-content;
+  margin: 0.5em 0 0 auto;
+  padding: 0.4em 0;
+  font-size: medium;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+`
 
 const LayoutTop = ({ children, mountains }: Props) => {
   const { t, locale } = useLocale()
@@ -125,60 +134,60 @@ const LayoutTop = ({ children, mountains }: Props) => {
     <Top>
       <Seo mountains={mountains} />
       <Header />
-      <motion.div
-        initial={false}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: 10 }}
-        transition={{
-          duration: 0.5,
-        }}
-      >
-        <main className="main container">
-          <Wrapper>
-            <div className="main__mv">
-              <div className="main__head">
-                {locale === 'ja' ? (
-                  <div className="main__head-title is-jp">
-                    <VerticalTitle>{t.TITLE}</VerticalTitle>
-                  </div>
-                ) : (
-                  <div className="main__head-title is-en">
-                    <HorizonTitle>{t.TITLE}</HorizonTitle>
-                  </div>
-                )}
-
-                <div className="main__head-description">
-                  <ParallaxItem factor={isMobile ? 0 : 0.1}>
-                    <DescriptionText locale={locale} descriptions={descriptions} />
-                  </ParallaxItem>
+      <main className="main container">
+        <Wrapper>
+          <div className="main__mv">
+            <div className="main__head">
+              {locale === 'ja' ? (
+                <div className="main__head-title is-jp">
+                  <VerticalTitle>{t.TITLE}</VerticalTitle>
                 </div>
+              ) : (
+                <div className="main__head-title is-en">
+                  <HorizonTitle>{t.TITLE}</HorizonTitle>
+                </div>
+              )}
+
+              <div className="main__head-description">
+                <DescriptionText locale={locale} descriptions={descriptions} />
+                <SearchShortcut
+                  href="#mountain-search"
+                  onNavigate={(event) => {
+                    event.preventDefault()
+                    const heading = document.getElementById('mountain-search-guide-title')
+                    heading?.focus({ preventScroll: true })
+                    document.getElementById('mountain-search')?.scrollIntoView({ block: 'start' })
+                  }}
+                >
+                  {t.SEARCH_SHORTCUT} <span aria-hidden="true">↓</span>
+                </SearchShortcut>
               </div>
-
-              <Slideshow
-                key={isMobile ? 'mobile' : 'desktop'}
-                backImages={backColumnImages}
-                frontImages={frontColumnImages}
-                isMobile={isMobile}
-              />
             </div>
-          </Wrapper>
 
-          <WrapperMain>
-            <WrapperContent>
-              <MainContent>
-                <div className="main__content-title">
-                  <Heading3>
-                    {t.INFO}
-                    <span>{t.INFO_NAME}</span>
-                  </Heading3>
-                </div>
-                {children}
-              </MainContent>
-              <Sidebar></Sidebar>
-            </WrapperContent>
-          </WrapperMain>
-        </main>
-      </motion.div>
+            <Slideshow
+              key={isMobile ? 'mobile' : 'desktop'}
+              backImages={backColumnImages}
+              frontImages={frontColumnImages}
+              isMobile={isMobile}
+            />
+          </div>
+        </Wrapper>
+
+        <WrapperMain>
+          <WrapperContent>
+            <MainContent>
+              <div className="main__content-title" id="mountain-search">
+                <Heading3>
+                  {t.INFO}
+                  <span>{t.INFO_NAME}</span>
+                </Heading3>
+              </div>
+              {children}
+            </MainContent>
+            <Sidebar></Sidebar>
+          </WrapperContent>
+        </WrapperMain>
+      </main>
       <Footer />
     </Top>
   )

@@ -117,7 +117,7 @@ const getGuideMountains = (guideId: GuideId): UnifiedMountainData[] => {
   const mountains = getAllMountains()
 
   if (guideId === 'highest-mountains-in-japan') {
-    return [...mountains].sort((a, b) => b.elevation - a.elevation).slice(0, 40)
+    return mountains.toSorted((a, b) => b.elevation - a.elevation).slice(0, 40)
   }
 
   if (guideId === 'low-mountains-in-japan') {

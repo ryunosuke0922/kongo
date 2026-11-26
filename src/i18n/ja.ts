@@ -55,6 +55,7 @@ const ja = {
   LANGUAGE_SWITCH_TO_ZH_TW: '繁体字中国語に切り替え',
   LANGUAGE_SWITCH_TO_ZH_CN: '簡体字中国語に切り替え',
   SEARCH_PLACEHOLDER: '山名で検索',
+  SEARCH_SHORTCUT: '都道府県・標高から山を探す',
   GUIDE_TITLE: '日本の名山を探す',
   GUIDE_DESCRIPTION: '日本百名山の100座を、山名・都道府県・標高で絞り込めます。',
   LIST_NAV_LABEL: '名山リストを切り替え',

@@ -5,7 +5,6 @@ import Sidebar from '@/components/features/sidebar'
 import { MainContent, Wrapper, WrapperContent } from '@/components/layouts/local/style'
 import { UI_COLORS } from '@/constants/ui'
 import type { MountainListId } from '@/types/mountains'
-import { motion } from 'framer-motion'
 import { ReactNode } from 'react'
 import styled from 'styled-components'
 
@@ -39,27 +38,18 @@ const LayoutLocal = ({
     <Local>
       {seo ?? <Seo />}
       <Header />
-      <motion.div
-        initial={false}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: 10 }}
-        transition={{
-          duration: 0.5,
-        }}
-      >
-        <main className="main container-local">
-          <Wrapper>
-            <LocalMain>
-              <WrapperContent>
-                <MainContent>{children}</MainContent>
-                {showSidebar ? (
-                  <Sidebar currentListId={footerListId} variant={sidebarVariant} />
-                ) : null}
-              </WrapperContent>
-            </LocalMain>
-          </Wrapper>
-        </main>
-      </motion.div>
+      <main className="main container-local">
+        <Wrapper>
+          <LocalMain>
+            <WrapperContent>
+              <MainContent>{children}</MainContent>
+              {showSidebar ? (
+                <Sidebar currentListId={footerListId} variant={sidebarVariant} />
+              ) : null}
+            </WrapperContent>
+          </LocalMain>
+        </Wrapper>
+      </main>
 
       <Footer currentListId={footerListId} />
     </Local>

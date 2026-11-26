@@ -55,8 +55,7 @@ button:focus-visible {
 
 .main__mv {
   width: 100%;
-  height: 108rem;
-  max-height: calc(100vh - 10rem);
+  min-height: min(108rem, calc(100vh - 10rem));
   padding: 0 10rem 0;
   position: relative;
   background-color: var(--color-bg-page);
@@ -72,9 +71,6 @@ button:focus-visible {
 .main__head-title {
   width: 100%;
   position: absolute;
-  opacity: 0;
-  visibility: hidden;
-  animation: textAnimation 2s forwards;
 }
 .main__head-title.is-jp {
   top: -2rem;
@@ -87,13 +83,13 @@ button:focus-visible {
 }
 .main__head-description {
   width: 100%;
-  position: absolute;
-  top: 54rem;
+  position: relative;
+  margin-top: 54rem;
   right: 10rem;
-  opacity: 0;
-  visibility: hidden;
-  animation: textAnimation 2s forwards;
-  animation-delay: 0.2s;
+}
+.main__images {
+  position: absolute;
+  inset: 0;
 }
 .main__slide {
   position: absolute;
@@ -178,8 +174,7 @@ button:focus-visible {
     padding: 10rem 0 0;
   }
   .main__mv {
-    height: 98rem;
-    max-height: 100vh;
+    min-height: min(98rem, 100vh);
     padding: 0 10rem 0;
   }
   .main__head {
@@ -197,8 +192,7 @@ button:focus-visible {
     right: -4rem;
   }
   .main__head-description {
-    position: absolute;
-    top: 64rem;
+    margin-top: 64rem;
     right: -3rem;
     z-index: 1;
   }
@@ -244,7 +238,7 @@ button:focus-visible {
     padding: 100px 0 0;
   }
   .main__head-description {
-    top: 490px;
+    margin-top: 490px;
     right: 100px;
   }
   .main__images img {
@@ -338,29 +332,6 @@ body::after {
 
   90% {
     background-position: -10% 10%;
-  }
-}
-
-@keyframes textAnimation {
-  0% {
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-15%);
-  }
-  25% {
-    opacity: 0.3;
-    visibility: hidden;
-    transform: translateY(-15%);
-  }
-  75% {
-    opacity: 0.3;
-    visibility: hidden;
-    transform: translateY(-8%);
-  }
-  100% {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
   }
 }
 

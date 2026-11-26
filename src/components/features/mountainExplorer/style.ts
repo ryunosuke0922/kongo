@@ -1,4 +1,4 @@
-import { UI_COLORS } from '@/constants/ui'
+import { UI_COLORS, UI_SPACE } from '@/constants/ui'
 import styled from 'styled-components'
 
 export const SearchGuide = styled.section`
@@ -136,10 +136,16 @@ export const StatsSummary = styled.dl`
     font-variant-numeric: tabular-nums;
   }
 
-  dd span {
+  dd a {
     display: block;
+    width: fit-content;
+    max-width: 100%;
+    align-content: center;
+    min-height: 44px;
+    padding-block: ${UI_SPACE.sm};
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
     font-size: medium;
-    color: ${UI_COLORS.textSecondary};
   }
 `
 

@@ -1,2 +1,3 @@
-# Keep the vendored skill identical to upstream.
+# Keep vendored skills identical to upstream.
 .agents/skills/unslop/
+.agents/skills/modern-web-guidance/

@@ -1,4 +1,5 @@
 import { getAvailablePrefectures } from '@/utils/mountainFilter'
+import { toLocalizedPath } from '@/utils/seoPaths'
 import {
   useMountainFilter,
   type ElevationFilterType,
@@ -11,13 +12,14 @@ import MountainCardList from '@/components/molecules/mountainCardList'
 import MountainListNav from '@/components/molecules/mountainListNav'
 import MountainMap from '@/components/molecules/mountainMap'
 import { Icon } from '@astryxdesign/core/Icon'
+import { Link } from '@astryxdesign/core/Link'
 import { TextInput } from '@astryxdesign/core/TextInput'
 import { Theme } from '@astryxdesign/core/theme'
 import { InternationalizationProvider } from '@astryxdesign/core/i18n'
 import { neutralTheme } from '@astryxdesign/theme-neutral/built'
-import type { MountainListId, UnifiedMountainData } from '@/types/mountains'
-import { useRouter } from 'next/router'
-import { useEffect, useMemo, useRef } from 'react'
+import type { UnifiedMountainData } from '@/types/mountains'
+import NextLink from 'next/link'
+import { useMemo } from 'react'
 import {
   EmptyText,
   FilterControls,
@@ -30,33 +32,6 @@ import {
 
 type Props = {
   mountains: UnifiedMountainData[]
-  currentListId?: MountainListId
-}
-
-type QueryValue = string | string[] | undefined
-
-const VALID_SORTS: SortType[] = ['no', 'elevation-asc', 'elevation-desc', 'kana']
-const VALID_ELEVATIONS: ElevationFilterType[] = ['all', 'gte3000', 'between2000_3000', 'lt2000']
-
-const firstQueryValue = (value: QueryValue): string => {
-  if (Array.isArray(value)) {
-    return value[0] ?? ''
-  }
-
-  return value ?? ''
-}
-
-const firstPathQueryValue = (asPath: string, key: string): string => {
-  const queryString = asPath.split('?')[1]?.split('#')[0]
-  if (!queryString) {
-    return ''
-  }
-
-  return new URLSearchParams(queryString).get(key) ?? ''
-}
-
-const queryValue = (value: QueryValue, asPath: string, key: string): string => {
-  return firstQueryValue(value) || firstPathQueryValue(asPath, key)
 }
 
 const formatElevation = (value: number, locale: SupportedLocale): string => {
@@ -65,23 +40,15 @@ const formatElevation = (value: number, locale: SupportedLocale): string => {
   return `${formatter.format(value)}m`
 }
 
-const MountainExplorer = ({ mountains, currentListId = 'hyakumeizan' }: Props) => {
-  const router = useRouter()
+const MountainExplorer = ({ mountains }: Props) => {
   const { t, locale } = useLocale()
-  const syncKey = `${locale}:${router.pathname}`
-  const hydratedPathRef = useRef('')
-  const {
-    filteredMountains,
-    searchQuery,
-    setSearchQuery,
-    sortType,
-    setSortType,
-    prefectureFilter,
-    setPrefectureFilter,
-    elevationFilter,
-    setElevationFilter,
-    resultCount,
-  } = useMountainFilter(mountains, locale)
+  const prefectures = useMemo(() => getAvailablePrefectures(mountains, locale), [mountains, locale])
+  const { filteredMountains, filters, updateFilters, resultCount } = useMountainFilter(
+    mountains,
+    locale,
+    prefectures,
+  )
+  const { searchQuery, sortType, prefectureFilter, elevationFilter } = filters
 
   const sortOptions: { value: SortType; label: string }[] = [
     { value: 'no', label: t.SORT_NO },
@@ -90,14 +57,10 @@ const MountainExplorer = ({ mountains, currentListId = 'hyakumeizan' }: Props) =
     { value: 'kana', label: t.SORT_KANA },
   ]
 
-  const prefectureOptions = useMemo(() => {
-    const values = getAvailablePrefectures(mountains, locale)
-
-    return [
-      { value: 'all', label: t.PREFECTURE_ALL },
-      ...values.map((value) => ({ value, label: value })),
-    ]
-  }, [locale, mountains, t.PREFECTURE_ALL])
+  const prefectureOptions = [
+    { value: 'all', label: t.PREFECTURE_ALL },
+    ...prefectures.map((value) => ({ value, label: value })),
+  ]
 
   const elevationOptions: { value: ElevationFilterType; label: string }[] = [
     { value: 'all', label: t.ELEVATION_ALL },
@@ -105,47 +68,6 @@ const MountainExplorer = ({ mountains, currentListId = 'hyakumeizan' }: Props) =
     { value: 'between2000_3000', label: t.ELEVATION_2000_3000 },
     { value: 'lt2000', label: t.ELEVATION_LT_2000 },
   ]
-  useEffect(() => {
-    const hydrationKey = `${syncKey}:${router.asPath}`
-
-    if (!router.isReady || hydratedPathRef.current === hydrationKey) {
-      return
-    }
-
-    const queryText = queryValue(router.query.q, router.asPath, 'q')
-    const sortFromQuery = queryValue(router.query.sort, router.asPath, 'sort')
-    const prefectureFromQuery = queryValue(router.query.pref, router.asPath, 'pref')
-    const elevationFromQuery = queryValue(router.query.elev, router.asPath, 'elev')
-
-    const nextSort = VALID_SORTS.includes(sortFromQuery as SortType)
-      ? (sortFromQuery as SortType)
-      : 'no'
-    const nextElevation = VALID_ELEVATIONS.includes(elevationFromQuery as ElevationFilterType)
-      ? (elevationFromQuery as ElevationFilterType)
-      : 'all'
-    const hasPrefecture = prefectureOptions.some((option) => option.value === prefectureFromQuery)
-    const nextPrefecture = hasPrefecture ? prefectureFromQuery : 'all'
-
-    setSearchQuery(queryText)
-    setSortType(nextSort)
-    setPrefectureFilter(nextPrefecture)
-    setElevationFilter(nextElevation)
-    hydratedPathRef.current = hydrationKey
-  }, [
-    prefectureOptions,
-    router.asPath,
-    router.isReady,
-    router.query.elev,
-    router.query.pref,
-    router.query.q,
-    router.query.sort,
-    setElevationFilter,
-    setPrefectureFilter,
-    setSearchQuery,
-    setSortType,
-    syncKey,
-  ])
-
   const hasSearchQuery = searchQuery.trim().length > 0
   const hasActiveFilters =
     sortType !== 'no' || prefectureFilter !== 'all' || elevationFilter !== 'all'
@@ -176,9 +98,11 @@ const MountainExplorer = ({ mountains, currentListId = 'hyakumeizan' }: Props) =
   return (
     <>
       <SearchGuide aria-labelledby="mountain-search-guide-title">
-        <SearchGuideTitle id="mountain-search-guide-title">{t.GUIDE_TITLE}</SearchGuideTitle>
+        <SearchGuideTitle id="mountain-search-guide-title" tabIndex={-1}>
+          {t.GUIDE_TITLE}
+        </SearchGuideTitle>
         <SearchGuideText>{t.GUIDE_DESCRIPTION}</SearchGuideText>
-        <MountainListNav currentListId={currentListId} />
+        <MountainListNav />
         <Theme theme={neutralTheme} mode="light">
           <InternationalizationProvider
             locale={locale}
@@ -200,7 +124,7 @@ const MountainExplorer = ({ mountains, currentListId = 'hyakumeizan' }: Props) =
                 enterKeyHint="search"
                 startIcon={<Icon icon="search" />}
                 value={searchQuery}
-                onChange={setSearchQuery}
+                onChange={(searchQuery) => updateFilters({ searchQuery })}
                 hasClear
                 controlClassName="mountain-search-input"
               />
@@ -208,19 +132,21 @@ const MountainExplorer = ({ mountains, currentListId = 'hyakumeizan' }: Props) =
                 value={prefectureFilter}
                 label={t.PREFECTURE_LABEL}
                 options={prefectureOptions}
-                onChange={setPrefectureFilter}
+                onChange={(prefectureFilter) => updateFilters({ prefectureFilter })}
               />
               <FilterSelect
                 value={elevationFilter}
                 label={t.ELEVATION_LABEL}
                 options={elevationOptions}
-                onChange={(value) => setElevationFilter(value as ElevationFilterType)}
+                onChange={(value) =>
+                  updateFilters({ elevationFilter: value as ElevationFilterType })
+                }
               />
               <FilterSelect
                 value={sortType}
                 label={t.SORT_LABEL}
                 options={sortOptions}
-                onChange={(value) => setSortType(value as SortType)}
+                onChange={(value) => updateFilters({ sortType: value as SortType })}
               />
             </FilterControls>
           </InternationalizationProvider>
@@ -232,14 +158,30 @@ const MountainExplorer = ({ mountains, currentListId = 'hyakumeizan' }: Props) =
               <dt>{t.STATS_HIGHEST}</dt>
               <dd>
                 {formatElevation(statistics.highest.elevation, locale)}
-                <span>{getLocalizedMountainName(statistics.highest, locale)}</span>
+                <Link
+                  as={NextLink}
+                  hasUnderline
+                  color="secondary"
+                  type="inherit"
+                  href={toLocalizedPath(`/mountains/${statistics.highest.slug}`, locale)}
+                >
+                  {getLocalizedMountainName(statistics.highest, locale)}
+                </Link>
               </dd>
             </div>
             <div>
               <dt>{t.STATS_LOWEST}</dt>
               <dd>
                 {formatElevation(statistics.lowest.elevation, locale)}
-                <span>{getLocalizedMountainName(statistics.lowest, locale)}</span>
+                <Link
+                  as={NextLink}
+                  hasUnderline
+                  color="secondary"
+                  type="inherit"
+                  href={toLocalizedPath(`/mountains/${statistics.lowest.slug}`, locale)}
+                >
+                  {getLocalizedMountainName(statistics.lowest, locale)}
+                </Link>
               </dd>
             </div>
             <div>

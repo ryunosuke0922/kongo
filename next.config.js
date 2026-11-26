@@ -49,6 +49,7 @@ module.exports = {
       },
     ])
   },
+  experimental: { scrollRestoration: true },
   reactStrictMode: true,
   trailingSlash: true,
   compiler: {

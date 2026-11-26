@@ -26,6 +26,10 @@ export const MainContent = styled.div`
   align-items: flex-start;
   flex-wrap: wrap;
 
+  .main__content-title {
+    scroll-margin-block-start: min(10rem, 100px);
+  }
+
   @media screen and (max-width: ${BREAKPOINTS.mobile}px) {
     width: 100%;
     display: block;

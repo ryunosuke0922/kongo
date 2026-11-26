@@ -1,5 +1,5 @@
 import ParallaxItem from '@/components/molecules/parallax'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import Image from 'next/image'
 import { useEffect, useState } from 'react'
 
@@ -18,9 +18,15 @@ const MIN_CHANGE_DELAY_MS = 4000
 const MAX_CHANGE_DELAY_MS = 6000
 const FADE_SECONDS = 2.4
 
-const SlideFrame = ({ image, first }: { image: SlideshowImage; first: boolean }) => {
-  const reduceMotion = useReducedMotion()
-
+const SlideFrame = ({
+  image,
+  first,
+  reduceMotion,
+}: {
+  image: SlideshowImage
+  first: boolean
+  reduceMotion: boolean
+}) => {
   return (
     <div className="main__slide">
       <AnimatePresence initial={false}>
@@ -48,24 +54,43 @@ const SlideFrame = ({ image, first }: { image: SlideshowImage; first: boolean })
 
 const Slideshow = ({ backImages, frontImages, isMobile }: Props) => {
   const [step, setStep] = useState(0)
+  const [allowMotion, setAllowMotion] = useState(false)
 
   useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: no-preference)')
+    const syncMotion = () => setAllowMotion(preference.matches)
+    syncMotion()
+    preference.addEventListener('change', syncMotion)
+
+    return () => preference.removeEventListener('change', syncMotion)
+  }, [])
+
+  useEffect(() => {
+    if (!allowMotion) return
     const delay = MIN_CHANGE_DELAY_MS + Math.random() * (MAX_CHANGE_DELAY_MS - MIN_CHANGE_DELAY_MS)
     const timer = window.setTimeout(() => setStep(step + 1), delay)
 
     return () => window.clearTimeout(timer)
-  }, [step])
+  }, [allowMotion, step])
 
   const frontIndex = Math.ceil(step / 2) % frontImages.length
   const backIndex = Math.floor(step / 2) % backImages.length
 
   return (
     <div className="main__images">
-      <ParallaxItem factor={isMobile ? 0 : 0.2}>
-        <SlideFrame image={backImages[backIndex]} first={backIndex === 0} />
+      <ParallaxItem factor={allowMotion && !isMobile ? 0.2 : 0}>
+        <SlideFrame
+          image={backImages[backIndex]}
+          first={backIndex === 0}
+          reduceMotion={!allowMotion}
+        />
       </ParallaxItem>
-      <ParallaxItem factor={isMobile ? 0 : 0.1}>
-        <SlideFrame image={frontImages[frontIndex]} first={frontIndex === 0} />
+      <ParallaxItem factor={allowMotion && !isMobile ? 0.1 : 0}>
+        <SlideFrame
+          image={frontImages[frontIndex]}
+          first={frontIndex === 0}
+          reduceMotion={!allowMotion}
+        />
       </ParallaxItem>
     </div>
   )

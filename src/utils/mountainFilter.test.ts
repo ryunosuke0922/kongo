@@ -1,6 +1,6 @@
 import type { UnifiedMountainData } from '@/types/mountains'
 import { describe, expect, it } from 'vitest'
-import { filterMountains, type ElevationFilterType } from './mountainFilter'
+import { filterMountains, parseMountainFilters, type ElevationFilterType } from './mountainFilter'
 
 const fuji: UnifiedMountainData = {
   no: 72,
@@ -88,5 +88,30 @@ describe('filterMountains', () => {
     const filters = { ...defaults, sortType: 'kana' } as const
     expect(filterMountains(mountains, 'ja', filters)).toEqual([second, fuji])
     expect(filterMountains(mountains, 'en', filters)).toEqual([fuji, second])
+  })
+})
+
+describe('parseMountainFilters', () => {
+  const prefs = ['長野県']
+
+  it('keeps a literal question mark in a search term and reads subsequent conditions', () => {
+    const url = '/?q=Mt?Fuji&pref=長野県&elev=gte3000&sort=elevation-desc#mountain-search'
+    expect(parseMountainFilters(url, prefs)).toEqual({
+      searchQuery: 'Mt?Fuji',
+      prefectureFilter: '長野県',
+      elevationFilter: 'gte3000',
+      sortType: 'elevation-desc',
+    })
+  })
+
+  it('restores cleared filters over URL defaults when returning to the same history entry', () => {
+    const saved = new URLSearchParams('q=&pref=all&elev=all&sort=no')
+    expect(parseMountainFilters('/?q=Fuji&pref=長野県', prefs, saved)).toEqual(defaults)
+  })
+
+  it('uses defaults for unknown filter values', () => {
+    expect(parseMountainFilters('/?pref=unknown&elev=unknown&sort=unknown', prefs)).toEqual(
+      defaults,
+    )
   })
 })

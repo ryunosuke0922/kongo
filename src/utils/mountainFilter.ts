@@ -1,3 +1,4 @@
+import { SITE_URL } from '@/constants/site'
 import type { SupportedLocale } from '@/i18n/index'
 import {
   getLocalizedMountainName,
@@ -11,11 +12,30 @@ import type { UnifiedMountainData } from '@/types/mountains'
 export type SortType = 'no' | 'elevation-asc' | 'elevation-desc' | 'kana'
 export type ElevationFilterType = 'all' | 'gte3000' | 'between2000_3000' | 'lt2000'
 
-type MountainFilters = {
+export type MountainFilters = {
   searchQuery: string
   prefectureFilter: string
   elevationFilter: ElevationFilterType
   sortType: SortType
+}
+
+const sortOptions = ['no', 'elevation-asc', 'elevation-desc', 'kana'] as const
+const elevationOptions = ['all', 'gte3000', 'between2000_3000', 'lt2000'] as const
+
+export const parseMountainFilters = (
+  asPath: string,
+  prefectures: readonly string[],
+  snapshot: URLSearchParams | null = null,
+): MountainFilters => {
+  const params = snapshot ?? new URL(asPath, SITE_URL).searchParams
+  const pref = params.get('pref')
+
+  return {
+    searchQuery: params.get('q') ?? '',
+    prefectureFilter: pref && prefectures.includes(pref) ? pref : 'all',
+    elevationFilter: elevationOptions.find((value) => value === params.get('elev')) ?? 'all',
+    sortType: sortOptions.find((value) => value === params.get('sort')) ?? 'no',
+  }
 }
 
 const normalizeText = (value: string): string => {

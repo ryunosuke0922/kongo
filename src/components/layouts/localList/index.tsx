@@ -3,7 +3,6 @@ import Footer from '@/components/features/footer/footer'
 import Header from '@/components/features/header/header'
 import { MainContent, Wrapper, WrapperContent } from '@/components/layouts/localList/style'
 import { UI_COLORS } from '@/constants/ui'
-import { motion } from 'framer-motion'
 import { ReactNode } from 'react'
 import styled from 'styled-components'
 
@@ -28,25 +27,16 @@ const LayoutLocalList = ({ children, seo }: Props) => {
     <Local>
       {seo ?? <Seo />}
       <Header />
-      <motion.div
-        initial={false}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: 10 }}
-        transition={{
-          duration: 0.5,
-        }}
-      >
-        <main className="main container-local">
-          <Wrapper>
-            <LocalMain>
-              <WrapperContent>
-                <MainContent>{children}</MainContent>
-                {/* <Sidebar></Sidebar> */}
-              </WrapperContent>
-            </LocalMain>
-          </Wrapper>
-        </main>
-      </motion.div>
+      <main className="main container-local">
+        <Wrapper>
+          <LocalMain>
+            <WrapperContent>
+              <MainContent>{children}</MainContent>
+              {/* <Sidebar></Sidebar> */}
+            </WrapperContent>
+          </LocalMain>
+        </Wrapper>
+      </main>
 
       <Footer />
     </Local>
